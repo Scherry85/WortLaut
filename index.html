@@ -114,6 +114,11 @@ textarea{width:100%;min-height:180px;font:inherit;font-size:1.15rem;border:2px s
 /* Testmodus */
 .testcard{border:2px dashed var(--line)}
 .testcard h3{margin:0 0 8px;font-size:1.1rem}
+.devbox{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.devbox p{margin:0 0 8px;font-size:.95rem}
+.devstate{font-weight:800}
+.check{display:flex;align-items:center;gap:10px;font-weight:800;margin:8px 0}
+.check input{width:24px;height:24px;accent-color:var(--green,#8B8A2B)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.95rem;margin-bottom:8px}
 .stats div{background:var(--tint);border-radius:10px;padding:6px;text-align:center}
 .stats b{display:block;font-size:1.3rem}
@@ -147,7 +152,7 @@ summary{font-weight:800;color:var(--green-d);cursor:pointer;font-size:1.1rem}
 <section class="screen on" id="s-regal" aria-label="Bücherregal">
   <header class="top">
     <h1 id="regalTitle">Dein <span class="kw">Bücherregal</span></h1>
-    <span class="testbadge" id="testBadge" hidden>Testmodus: Prototyp v1.2.1 vom 27.11.2026</span>
+    <span class="testbadge" id="testBadge" hidden>Testmodus: Prototyp v1.3 vom 01.12.2026</span>
   </header>
   <div class="body">
     <button class="btn secondary wide" id="btnInfo">Was hört Wortlaut?</button>
@@ -159,6 +164,16 @@ summary{font-weight:800;color:var(--green-d);cursor:pointer;font-size:1.1rem}
         <button class="btn secondary small" id="btnPrint">Text drucken</button>
         <button class="btn secondary small" id="btnResetFirst">Erststart neu</button>
         <button class="btn secondary small full" id="btnTestOff">Testmodus aus</button>
+      </div>
+      <div class="devbox">
+        <h3>Erkennung auf dem Gerät</h3>
+        <p>Status Deutsch: <span class="devstate" id="devState">noch nicht geprüft</span></p>
+        <div class="grid2">
+          <button class="btn secondary small" id="btnDevCheck">Status prüfen</button>
+          <button class="btn secondary small" id="btnDevInstall">Deutsch für Erkennung auf dem Gerät laden</button>
+        </div>
+        <label class="check"><input type="checkbox" id="chkDev"> Vorlesen mit Gerätemodus</label>
+        <p class="muted">Ablauf T8: online laden, Status muss „verfügbar“ zeigen. Dann WLAN aus, Gerätemodus an, ersten Absatz vorlesen, Ergebnis kopieren.</p>
       </div>
     </div>
   </div>
@@ -172,7 +187,7 @@ summary{font-weight:800;color:var(--green-d);cursor:pointer;font-size:1.1rem}
     <h1>Seiten <span class="kw">fotografieren</span></h1>
   </header>
   <div class="body">
-    <p>Fotografiere 3 bis 5 Seiten deiner Geschichte.</p>
+    <p>Fotografiere 1 bis 5 Seiten deiner Geschichte. Eine Seite reicht schon.</p>
     <div class="grid2">
       <label class="btn primary">Foto aufnehmen<input id="inCam" type="file" accept="image/*" capture="environment" hidden></label>
       <label class="btn secondary">Aus Galerie<input id="inGal" type="file" accept="image/*" multiple hidden></label>
@@ -197,6 +212,7 @@ summary{font-weight:800;color:var(--green-d);cursor:pointer;font-size:1.1rem}
     </div>
     <p>Tippe auf ein <b>markiertes Wort</b>, um sein Geräusch zu prüfen. Tippe auf ein anderes Wort, um dort ein Geräusch hinzuzufügen.</p>
     <p class="muted" style="font-size:1rem"><span class="tag ki">KI-Vorschlag</span> = von der KI vorgeschlagen, noch nicht angenommen.</p>
+    <p style="font-size:1rem;margin-top:0">Du musst nicht jeden Vorschlag einzeln annehmen. Du kannst auch gleich vorlesen, die Vorschläge gelten dann.</p>
     <div id="pages"></div>
   </div>
   <div class="foot two">
@@ -238,7 +254,7 @@ summary{font-weight:800;color:var(--green-d);cursor:pointer;font-size:1.1rem}
   <div class="body">
     <span class="tag">Entwurf</span>
     <div class="card" style="margin-top:10px">
-      <p>Wortlaut hört nur zu, während du vorliest: Ein Klang zeigt dir den Start, ein anderer das Ende.</p>
+      <p>Wortlaut hört nur zu, während du vorliest: Ein Klang zeigt dir den Start, ein anderer das Ende. Mit dem großen Stopp-Knopf schaltest du jederzeit ab.</p>
       <p>Damit die Geräusche an der richtigen Stelle kommen, wandelt die Spracherkennung deines Browsers deine Stimme in Text um, wie bei der Diktierfunktion. Dafür geht der Ton während des Vorlesens an den Anbieter des Browsers.</p>
       <p style="margin:0">Wortlaut selbst nimmt nichts auf und speichert nichts von dem, was im Raum gesagt wird.</p>
     </div>
@@ -318,10 +334,11 @@ summary{font-weight:800;color:var(--green-d);cursor:pointer;font-size:1.1rem}
 <script>
 'use strict';
 /* =========================================================
-   Wortlaut – Prototyp v1.0 (24.11.2026)
+   Wortlaut – Prototyp v1.0 (24.11.2026), v1.3 (01.12.2026):
+   Befunde 3–7 aus Nutzertest 1 Teil A, Gerätemodus im Testmodus, Export je Stelle
    Eine Datei, kein Server, keine Browser-Speicherung.
    ========================================================= */
-const VERSION = 'Prototyp v1.2.1 (27.11.2026)';
+const VERSION = 'Prototyp v1.3 (01.12.2026)';
 
 /* ---------- Geräuschbibliothek (Platzhalter-Töne, im Browser erzeugt) ---------- */
 const LIB = {
@@ -528,11 +545,42 @@ document.getElementById('regalTitle').addEventListener('click', () => {
   const now = Date.now(); taps = taps.filter(t => now - t < 3000); taps.push(now);
   if (taps.length >= 5){ taps = []; setTest(!S.test); }
 });
+/* v1.3: Gerätemodus (Spezifikationsentwurf, Chrome ab 139): Sprachpaket per Klick laden, dann processLocally */
+const DEV = { on:false, state:'noch nicht geprüft' };
+const DEV_TXT = { available:'verfügbar', downloadable:'ladbar (noch nicht geladen)', downloading:'wird geladen …', unavailable:'nicht verfügbar' };
+function srClass(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function setDevState(t){ DEV.state = t; document.getElementById('devState').textContent = t; }
+async function devCheck(){
+  const SR = srClass();
+  if (!SR){ setDevState('keine Spracherkennung in diesem Browser'); return; }
+  try{
+    if (typeof SR.available === 'function'){ const a = await SR.available({langs:['de-DE'], processLocally:true}); setDevState(DEV_TXT[a] || String(a)); return; }
+    if (typeof SR.availableOnDevice === 'function'){ const a = await SR.availableOnDevice('de-DE'); setDevState(DEV_TXT[a] || String(a)); return; }
+    setDevState('dieser Browser kennt keinen Gerätemodus');
+  }catch(e){ setDevState('Fehler beim Prüfen: ' + (e && (e.name || e.message) || e)); }
+}
+async function devInstall(){
+  const SR = srClass();
+  if (!SR){ setDevState('keine Spracherkennung in diesem Browser'); return; }
+  try{
+    setDevState('wird geladen …');
+    let ok;
+    if (typeof SR.install === 'function') ok = await SR.install({langs:['de-DE'], processLocally:true});
+    else if (typeof SR.installOnDevice === 'function') ok = await SR.installOnDevice('de-DE');
+    else { setDevState('dieser Browser kennt keinen Gerätemodus'); return; }
+    if (ok === false){ setDevState('Laden abgelehnt oder fehlgeschlagen'); return; }
+    await devCheck();
+  }catch(e){ setDevState('Fehler beim Laden: ' + (e && (e.name || e.message) || e)); }
+}
+document.getElementById('btnDevCheck').onclick = devCheck;
+document.getElementById('btnDevInstall').onclick = devInstall;
+document.getElementById('chkDev').onchange = e => { DEV.on = e.target.checked; toast(DEV.on ? 'Gerätemodus an: nur Erkennung auf dem Gerät.' : 'Gerätemodus aus: Standard-Erkennung.'); };
 function setTest(on){
   S.test = on;
   document.getElementById('testBadge').hidden = !on;
   document.getElementById('testRegal').hidden = !on;
   document.getElementById('testPanel').hidden = !on;
+  if (!on && DEV.on){ DEV.on = false; document.getElementById('chkDev').checked = false; }
   toast(on ? 'Testmodus an' : 'Testmodus aus');
 }
 document.getElementById('btnTestOff').onclick = () => setTest(false);
@@ -605,8 +653,9 @@ function renderPages(){
 function panelHtml(idx, r, gi){
   const word = idx.words[gi];
   const lib = showLib ? `<div class="lib">${Object.entries(LIB).map(([k,v]) => `<button class="btn secondary" data-pick="${k}">${esc(v.label)}</button>`).join('')}</div>` : '';
+  const cancel = '<button class="btn secondary wide" data-cancel style="margin-top:10px">Abbrechen</button>';
   if (!r) return `<div class="panel"><div class="head"><b>„${esc(word.text)}“</b></div>
-      ${word.norm === '#art' ? '<p style="margin:0">Wähle ein Wort, das kein Artikel ist.</p>' : `<p style="margin:0 0 8px">Welches Geräusch soll hier kommen?</p>${showLib ? lib : '<button class="btn primary wide" data-showlib>Geräusch hinzufügen</button>'}`}</div>`;
+      ${word.norm === '#art' ? '<p style="margin:0">Wähle ein Wort, das kein Artikel ist.</p>' : `<p style="margin:0 0 8px">Welches Geräusch soll hier kommen?</p>${showLib ? lib : '<button class="btn primary wide" data-showlib>Geräusch hinzufügen</button>'}`}${cancel}</div>`;
   const st = r.st, name = st.custom ? 'eigener Ton' : LIB[st.sound].label;
   return `<div class="panel"><div class="head"><b>${esc(word.text)}: ${esc(name)}</b>${st.ki ? '<span class="tag ki">KI-Vorschlag</span>' : (st.custom ? '<span class="tag">eigener Ton</span>' : '<span class="tag">angenommen</span>')}</div>
     <div class="grid2">
@@ -615,12 +664,19 @@ function panelHtml(idx, r, gi){
       <button class="btn secondary" data-act="del">Löschen</button>
       ${st.ki ? '<button class="btn secondary" data-act="lib">Anderer Ton</button>' : '<button class="btn secondary" data-act="rec">Aufnehmen</button>'}
       ${st.ki ? '<button class="btn secondary full" data-act="rec">Selbst aufnehmen</button>' : ''}
-    </div>${lib}</div>`;
+    </div>${lib}${showLib ? cancel : ''}</div>`;
+}
+/* v1.3 (Befund 3): Auswahl ins Bild holen, sie öffnet sonst unterhalb des Bildschirms */
+function showPanel(){
+  const pnl = document.querySelector('#pages .panel'); if (!pnl) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => pnl.scrollIntoView({block:'nearest', behavior: calm ? 'auto' : 'smooth'}));
 }
 document.getElementById('pages').addEventListener('click', e => {
   const story = S.work, idx = buildIndex(story), res = resolveStellen(story, idx);
   const w = e.target.closest('[data-gi]');
-  if (w){ const gi = +w.dataset.gi; S.sel = (S.sel && S.sel.gi === gi) ? null : {gi}; showLib = false; renderPages(); return; }
+  if (w){ const gi = +w.dataset.gi; S.sel = (S.sel && S.sel.gi === gi) ? null : {gi}; showLib = false; renderPages(); showPanel(); return; }
+  if (e.target.closest('[data-cancel]')){ S.sel = null; showLib = false; renderPages(); return; }
   const ed = e.target.closest('[data-edit]'); if (ed){ editPage = +ed.dataset.edit; S.sel = null; renderPages(); return; }
   if (e.target.closest('[data-editcancel]')){ editPage = -1; renderPages(); return; }
   const es = e.target.closest('[data-editsave]');
@@ -630,7 +686,7 @@ document.getElementById('pages').addEventListener('click', e => {
     renderPages(); toast(lost ? `Text geändert. ${lost} Geräusch${lost>1?'e':''} passte${lost>1?'n':''} nicht mehr und wurde${lost>1?'n':''} entfernt.` : 'Text geändert.'); return; }
   if (!S.sel) return;
   const r = res.find(x => x.gi === S.sel.gi);
-  if (e.target.closest('[data-showlib]')){ showLib = true; renderPages(); return; }
+  if (e.target.closest('[data-showlib]')){ showLib = true; renderPages(); showPanel(); return; }
   const pick = e.target.closest('[data-pick]');
   if (pick){
     const k = pick.dataset.pick;
@@ -647,7 +703,7 @@ document.getElementById('pages').addEventListener('click', e => {
   if (a === 'play') playSound(r.st);
   if (a === 'accept'){ r.st.ki = false; renderPages(); }
   if (a === 'del'){ story.stellen.splice(r.si, 1); S.sel = null; renderPages(); toast('Geräusch gelöscht.'); }
-  if (a === 'lib'){ showLib = !showLib; renderPages(); }
+  if (a === 'lib'){ showLib = !showLib; renderPages(); if (showLib) showPanel(); }
   if (a === 'rec') openTon(r.st, idx.words[r.gi].text);
 });
 document.getElementById('btnSave').onclick = () => {
@@ -765,10 +821,13 @@ function recStart(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   rec = new SR();
   rec.lang = 'de-DE'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  if (DEV.on){ try{ rec.processLocally = true; }catch(e){} }
   R.processed = {}; R.prevWords = {};
   rec.onresult = onResult;
   rec.onerror = e => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') endSession('verweigert');
+    if (DEV.on && (e.error === 'service-not-allowed' || e.error === 'language-not-supported')){ R.devErr = e.error; endSession('geraet'); }
+    else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') endSession('verweigert');
+    else if (e.error === 'language-not-supported') { R.devErr = e.error; endSession('geraet'); }
     else if (e.error === 'network') showAlert('Keine Verbindung zur Spracherkennung. Prüfe das Internet.');
   };
   rec.onend = () => { if (R && R.active && !R.paused) setTimeout(recStart, 200); };
@@ -841,7 +900,7 @@ function endSession(reason){
   for (let i = R.cursor; i < R.list.length; i++) if (!R.lastFired[i]) R.missed.add(i); /* v1.2: nicht ausgelöste Geräusche zählen am Ende als fehlend */
   recStop(); clearTimeout(R.endT); clearInterval(silenceT);
   if (wakeLock){ wakeLock.release().catch(()=>{}); wakeLock = null; }
-  if (reason !== 'verweigert') chime(reason === 'stopp' ? 'stopp' : 'ende');
+  if (reason !== 'verweigert' && reason !== 'geraet') chime(reason === 'stopp' ? 'stopp' : 'ende');
   showReadState('off');
 }
 
@@ -861,7 +920,8 @@ function showReadState(s){
   document.getElementById('readHint').textContent = s === 'pause' ? 'Pausiert: Kein Wort löst jetzt ein Geräusch aus.' : 'Leg das Handy jetzt mit dem Display nach unten und lies los.';
   if (off){
     const msg = { stopp:'Du hast gestoppt. Das Mikrofon ist aus.', ende:'Die Geschichte ist zu Ende. Das Mikrofon ist aus.',
-      verweigert:'Das Mikrofon ist nicht erlaubt. Tippe in der Adressleiste auf das Schloss-Symbol, erlaube das Mikrofon und starte neu.' }[R && R.reason] || '';
+      verweigert:'Das Mikrofon ist nicht erlaubt. Tippe in der Adressleiste auf das Schloss-Symbol, erlaube das Mikrofon und starte neu.',
+      geraet:'Testmodus: Die Erkennung auf dem Gerät ist nicht bereit (' + ((R && R.devErr) || '?') + '). Lade im Regal „Deutsch“ oder schalte den Gerätemodus aus.' }[R && R.reason] || '';
     document.getElementById('offText').textContent = msg;
     hideAlert();
   }
@@ -906,7 +966,8 @@ function renderStats(){
   const {c, rt} = counts();
   document.getElementById('stats').innerHTML = `
     <div><b>${c.vorlauf + c.direkt}</b>mit Vorlauf</div><div><b>${c['spät']}</b>spät</div><div><b>${c.wieder}</b>Wiedereinstieg</div>
-    <div><b>${R.missed.size}</b>fehlt</div><div><b>${R.dup}</b>doppelt</div><div><b>${rt.ok}/${rt.late}/${rt.wrong}</b>ok/spät/falsch</div>`;
+    <div><b>${R.missed.size}</b>fehlt</div><div><b>${R.dup}</b>doppelt</div><div><b>${rt.ok}/${rt.late}/${rt.wrong}</b>ok/spät/falsch</div>
+    <div style="grid-column:1/-1"><b style="display:inline;font-size:1rem">${R.list.length}</b> Stellen in dieser Geschichte · Gerätemodus ${DEV.on ? 'an' : 'aus'}</div>`;
   document.getElementById('wordLog').textContent = R.wordsSeen.slice(-18).join(' ') || '–';
 }
 document.querySelector('.rate').addEventListener('click', e => {
@@ -923,6 +984,7 @@ function exportText(){
     `Datum: ${new Date().toLocaleString('de-DE')}`,
     `Browser: ${navigator.userAgent}`,
     `Geschichte: ${R.story.title} (${n} Geräusche)`,
+    `Gerätemodus: ${DEV.on ? 'an' : 'aus'} · Status Deutsch: ${DEV.state}${R.devErr ? ' · Fehler: ' + R.devErr : ''}`,
     `Ende: ${R.reason || 'läuft noch'}`,
     `Ausgelöst mit Vorlauf/direkt: ${c.vorlauf + c.direkt} · spät (Geräuschwort): ${c['spät']} · Wiedereinstieg: ${c.wieder} · simuliert: ${c.simuliert}`,
     `Fehlend/übersprungen: ${R.missed.size} · doppelt verhindert: ${R.dup}`,
@@ -931,6 +993,8 @@ function exportText(){
     R.t0Photo && R.firstSound ? `Ziel 1: erstes Foto bis erstes Geräusch ${((R.firstSound - R.t0Photo) / 60000).toFixed(1)} Min.` : 'Ziel 1: nicht gemessen (Start aus dem Regal)',
     '', 'Ereignisse (Sekunden ab erstem Geräusch):',
     ...R.events.map(e => `${((e.t - t0) / 1000).toFixed(1)} s · Nr. ${e.j + 1} ${R.idx.words[R.list[e.j].gi].text} · ${e.how}`),
+    '', 'Je Stelle (Wort: Auslösungen):',
+    ...R.list.map((x, j) => { const ev = R.events.filter(e => e.j === j && e.how !== 'nochmal'); return `Nr. ${j + 1} ${R.idx.words[x.gi].text}: ${ev.length ? ev.map(e => e.how).join(', ') : '–'}`; }),
     '', 'Bewertungen:', ...R.ratings.map(r => `Nr. ${r.j + 1} ${R.idx.words[R.list[r.j].gi].text}: ${r.r}`)
   ];
   return lines.join('\n');
